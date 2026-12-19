@@ -1,0 +1,110 @@
+[
+  {
+    "id": "LI-SPEED-001",
+    "pillar": "Website Speed",
+    "target_audience": "E-commerce & Service Founders",
+    "topic": "Why a 4-second mobile website silently burns half your paid ad clicks",
+    "core_angle": "Slow pages kill ad ROAS before visitors ever see your offer. Fixing load bloat lifts conversions faster than tweaking ad copy.",
+    "link_path": "https://ostrune.netlify.app/services/website-speed-upgrade",
+    "cta_topic": "website speed overhaul"
+  },
+  {
+    "id": "LI-SEO-001",
+    "pillar": "SEO, AEO & GEO",
+    "target_audience": "B2B Companies & Small Creators",
+    "topic": "SEO vs. AEO vs. GEO: How buyers actually discover brands in 2026",
+    "core_angle": "Google rankings alone are no longer enough. Structured answers (AEO) and entity authority (GEO) put your business inside ChatGPT, Perplexity, and AI Overviews.",
+    "link_path": "https://ostrune.netlify.app/services/seo-optimization",
+    "cta_topic": "SEO, AEO & GEO strategy"
+  },
+  {
+    "id": "LI-BUILD-001",
+    "pillar": "Platform Strategy",
+    "target_audience": "Small Creators & Business Owners",
+    "topic": "Custom website vs. Shopify vs. WordPress: Picking the right fit without overspending",
+    "core_angle": "Most businesses get locked into either bloated templates or overpriced custom code. Choosing by operational workflow saves thousands.",
+    "link_path": "https://ostrune.netlify.app/services/website-development",
+    "cta_topic": "right-fit website build"
+  },
+  {
+    "id": "LI-GROWTH-001",
+    "pillar": "Conversion & CRO",
+    "target_audience": "Service Agencies & B2B Teams",
+    "topic": "5 homepage friction points that stop warm visitors from booking calls",
+    "core_angle": "Vague slogans, buried proof, and long static contact forms scare away busy founders. Direct value clarity plus guided intake lifts bookings.",
+    "link_path": "https://ostrune.netlify.app/services/sales-growth-cro",
+    "cta_topic": "homepage conversion fixes"
+  },
+  {
+    "id": "LI-SEO-002",
+    "pillar": "SEO, AEO & GEO",
+    "target_audience": "Founders & Marketing Leads",
+    "topic": "Why answer-first formatting wins Google AI Overviews and Perplexity citations",
+    "core_angle": "AI search extracts direct 50-word answers and comparison tables rather than burying advice under long fluffy intros.",
+    "link_path": "https://ostrune.netlify.app/blog",
+    "cta_topic": "answer-first content structure"
+  },
+  {
+    "id": "LI-SPEED-002",
+    "pillar": "Website Speed",
+    "target_audience": "E-Commerce Store Owners",
+    "topic": "The hidden mobile checkout tax: What happens when Core Web Vitals fail",
+    "core_angle": "Shaving 2.5 seconds off mobile page load directly lowers cart abandonment and improves organic search visibility simultaneously.",
+    "link_path": "https://ostrune.netlify.app/portfolio",
+    "cta_topic": "e-commerce speed benchmarks"
+  },
+  {
+    "id": "LI-BUILD-002",
+    "pillar": "Mobile & Web Apps",
+    "target_audience": "Startup Founders",
+    "topic": "Launching an iOS & Android MVP without a $50,000 agency quote",
+    "core_angle": "Shared cross-platform architecture paired with weekly working test builds cuts time-to-market in half while preserving full ownership.",
+    "link_path": "https://ostrune.netlify.app/services/app-development",
+    "cta_topic": "cross-platform mobile MVP"
+  },
+  {
+    "id": "LI-SEO-003",
+    "pillar": "Off-Page SEO",
+    "target_audience": "Local & Global B2B Businesses",
+    "topic": "Off-page trust signals that make Google and AI assistants recommend you first",
+    "core_angle": "Consistent directory citations, real customer reviews, LinkedIn authority, and structured Organization schema verify brand credibility.",
+    "link_path": "https://ostrune.netlify.app/services/local-business-marketing",
+    "cta_topic": "off-page citations and local rankings"
+  },
+  {
+    "id": "LI-GROWTH-002",
+    "pillar": "Paid Acquisition",
+    "target_audience": "DTC Brands & Creators",
+    "topic": "Why native UGC creator hooks outperform polished studio ads on Meta Reels",
+    "core_angle": "Audiences scroll past obvious commercials in 1.2 seconds. Real problem-first creator demonstrations lower acquisition costs cleanly.",
+    "link_path": "https://ostrune.netlify.app/services/ugc-video-ads",
+    "cta_topic": "UGC ad creative hooks"
+  },
+  {
+    "id": "LI-BUILD-003",
+    "pillar": "Ownership & Process",
+    "target_audience": "Small Business Owners",
+    "topic": "3 questions every founder should ask before hiring a web agency",
+    "core_angle": "Always confirm domain/source ownership, mobile speed benchmarks, and direct access to the people doing the actual build.",
+    "link_path": "https://ostrune.netlify.app/about",
+    "cta_topic": "transparent agency deliverables"
+  },
+  {
+    "id": "LI-SEO-004",
+    "pillar": "Technical SEO",
+    "target_audience": "Content Teams & Companies",
+    "topic": "How llms.txt and clean JSON-LD schema help AI crawlers understand your business",
+    "core_angle": "AI search agents skip messy navigation when you give them a clean Markdown map of your offers, pricing context, and case outcomes.",
+    "link_path": "https://ostrune.netlify.app/llms.txt",
+    "cta_topic": "llms.txt and structured entity schema"
+  },
+  {
+    "id": "LI-GROWTH-003",
+    "pillar": "Paid Ads Tracking",
+    "target_audience": "Businesses Running Meta Ads",
+    "topic": "Fixing broken conversion tracking after browser privacy updates (CAPI explained)",
+    "core_angle": "Relying purely on browser pixels misses up to 30% of real conversions. Server-side event matching restores accurate ad optimization.",
+    "link_path": "https://ostrune.netlify.app/services/meta-ads",
+    "cta_topic": "server-side conversion attribution"
+  }
+]

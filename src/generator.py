@@ -1,8 +1,9 @@
 """
 LinkedIn Content Generator for Ostrune Digital.
-Generates LinkedIn-SEO captions (zero links in body, zero AI cliches) plus either:
-  - 5-slide 4:5 multi-image swipe deck ("deck")
-  - High-density single comparison/checklist infographic ("single")
+Generates humanized, plain-English founder field-note captions (zero URLs in body,
+zero AI buzzwords) plus rich multi-layout slide data for:
+  - 5-slide 4:5 PDF carousel ("deck") with 5 distinct slide structures
+  - Single 4:5 comparison cheat sheet ("single")
 """
 
 import json
@@ -24,8 +25,19 @@ BANNED_CLICHES = [
     "revolutionary",
     "delve",
     "tapestry",
+    "unlock",
+    "supercharge",
+    "streamline",
+    "cutting-edge",
+    "harness",
+    "digital infrastructure",
+    "silently killing",
+    "every click counts",
+    "every click actually counts",
+    "walking out the door",
     "in today's fast-paced",
     "in today's digital landscape",
+    "at ostrune digital, we help",
 ]
 
 TECH_JARGON = [
@@ -58,17 +70,23 @@ def validate_packet(packet: dict[str, Any], fmt: str) -> tuple[bool, list[str]]:
     caption = str(packet.get("post_caption", "")).strip()
     comment = str(packet.get("first_comment", "")).strip()
 
-    if len(caption) < 180 or len(caption) > 1800:
-        errors.append(f"post_caption length {len(caption)} outside 180..1800")
+    if len(caption) < 220 or len(caption) > 1250:
+        errors.append(f"post_caption length {len(caption)} outside 220..1250")
     if "http://" in caption.lower() or "https://" in caption.lower():
-        errors.append("post_caption contains URL (must stay in first_comment only)")
+        errors.append("post_caption contains URL (keep links out of body)")
     if "**" in caption or "__" in caption:
         errors.append("post_caption contains markdown bold/underline syntax")
 
-    lower_all = (caption + " " + json.dumps(packet.get("slides", []))).lower()
+    lower_all = (
+        caption
+        + " "
+        + json.dumps(packet.get("slides", []))
+        + " "
+        + json.dumps(packet.get("single_card", {}))
+    ).lower()
     for word in BANNED_CLICHES:
         if word in lower_all:
-            errors.append(f"banned AI cliche: {word}")
+            errors.append(f"banned AI/agency cliche: {word}")
     for tech in TECH_JARGON:
         if tech in lower_all:
             errors.append(f"restricted tech jargon in client pitch: {tech}")
@@ -80,12 +98,25 @@ def validate_packet(packet: dict[str, Any], fmt: str) -> tuple[bool, list[str]]:
         slides = packet.get("slides") or []
         if len(slides) != 5:
             errors.append(f"deck requires exactly 5 slides, got {len(slides)}")
-        for idx, s in enumerate(slides):
-            if not s.get("title") or not s.get("body"):
-                errors.append(f"slide {idx + 1} missing title or body")
+        else:
+            s1, s2, s3, s4, s5 = slides
+            if not s1.get("title") or not s1.get("subtitle") or not s1.get("visual_stat"):
+                errors.append("slide 1 (hook) missing title, subtitle, or visual_stat")
+            if not s2.get("title") or len(s2.get("bad_points", [])) < 2 or len(s2.get("good_points", [])) < 2:
+                errors.append("slide 2 (split) missing title or 2 bad/good points")
+            if not s3.get("title") or len(s3.get("steps", [])) < 3:
+                errors.append("slide 3 (steps) missing title or 3 numbered steps")
+            if not s4.get("title") or not s4.get("before_metric") or not s4.get("after_metric") or len(s4.get("takeaways", [])) < 2:
+                errors.append("slide 4 (proof) missing title, metrics, or 2 takeaways")
+            if not s5.get("title") or len(s5.get("checklist", [])) < 3 or not s5.get("cta_line"):
+                errors.append("slide 5 (closer) missing title, 3 checklist items, or cta_line")
     else:
         single = packet.get("single_card") or {}
-        if not single.get("headline") or len(single.get("bad_points", [])) < 3 or len(single.get("good_points", [])) < 3:
+        if (
+            not single.get("headline")
+            or len(single.get("bad_points", [])) < 3
+            or len(single.get("good_points", [])) < 3
+        ):
             errors.append("single_card missing headline or 3 bad/good comparison points")
 
     return len(errors) == 0, errors
@@ -96,61 +127,107 @@ def _offline_fallback(topic_obj: dict[str, Any], fmt: str) -> dict[str, Any]:
     angle = topic_obj["core_angle"]
     link = topic_obj["link_path"]
     pillar = topic_obj["pillar"]
+    audience = topic_obj["target_audience"]
+
+    if "seo" in pillar.lower() or "aeo" in pillar.lower() or "geo" in pillar.lower():
+        opener = "I checked 5 business websites in Google and AI search answers this week."
+        vs_bad = ("Traditional blog fluff", "Skipped by AI answers")
+        vs_good = ("Direct answer + schema", "Cited in search & AI")
+    else:
+        opener = "I checked 5 business websites on 4G mobile data this week."
+        vs_bad = ("Typical slow setup (4.2s)", "~50% bounce before reading")
+        vs_good = ("Clean fast build (0.9s)", "Full offer visible fast")
 
     caption = (
+        f"{opener}\n\n"
         f"{topic}.\n\n"
         f"{angle}\n\n"
-        f"Most business owners assume fixing this requires rebuilding everything from scratch.\n\n"
-        f"In reality, three focused changes drive almost all of the gain:\n"
-        f"1. Simplify the first mobile screen so visitors understand your offer in 3 seconds.\n"
-        f"2. Remove slow page bloat so mobile load times stay under 1 second.\n"
-        f"3. Add clear answer blocks and structured signals so both Google and AI search tools cite your business.\n\n"
-        f"Save this breakdown for your next website or growth review. What is slowing down your inquiries right now?\n\n"
-        f"#WebDesign #TechnicalSEO #B2BGrowth #ConversionOptimization"
+        f"Before rewriting everything from scratch, check three things:\n"
+        f"1. Does your main headline load in under 1 second on mobile?\n"
+        f"2. Can a first-time buyer tell what you sell without scrolling?\n"
+        f"3. Do Google and AI tools (ChatGPT, Perplexity) get direct answers on the page?\n\n"
+        f"When did you last test your own site from a buyer's phone?\n\n"
+        f"#WebDesign #TechnicalSEO #WebsiteSpeed #B2BGrowth"
     )
 
-    first_comment = (
-        f"Read the full checklist & examples on Ostrune Digital: {link}"
-    )
+    first_comment = f"Full breakdown and examples: {link}"
 
     if fmt == "deck":
         return {
             "id": topic_obj["id"],
             "format": "deck",
             "pillar": pillar,
-            "target_audience": topic_obj["target_audience"],
+            "target_audience": audience,
+            "doc_title": topic_obj.get("doc_title", topic[:60]),
             "post_caption": caption,
             "first_comment": first_comment,
             "slides": [
                 {
-                    "tag": "01 / THE REAL BOTTLENECK",
+                    "tag": "01 / FIELD NOTE",
                     "title": topic,
-                    "body": angle,
-                    "highlight": "Swipe for the 3-step fix",
+                    "subtitle": angle,
+                    "visual_stat": {
+                        "caption": "Quick Field Snapshot",
+                        "bad_label": vs_bad[0],
+                        "bad_note": vs_bad[1],
+                        "good_label": vs_good[0],
+                        "good_note": vs_good[1],
+                    },
                 },
                 {
-                    "tag": "02 / WHY MOST SITES LOSE BUYERS",
-                    "title": "Slow loading + buried value propositions kill trust early",
-                    "body": "When visitors wait 4+ seconds on mobile or cannot tell what you sell immediately, paid clicks and organic traffic bounce back to competitors.",
-                    "highlight": "Every extra second costs conversions",
+                    "tag": "02 / WHERE LEADS LEAK",
+                    "title": "Why busy visitors leave before contacting you",
+                    "bad_title": "What pushes buyers away",
+                    "bad_points": [
+                        "Heavy 5 MB images and unused scripts stall mobile screens",
+                        "Vague slogans hide what you do and who it is for",
+                    ],
+                    "good_title": "What keeps them reading",
+                    "good_points": [
+                        "Lightweight pages load the main offer in under 1 second",
+                        "Clear headline + direct next step sit right at the top",
+                    ],
                 },
                 {
-                    "tag": "03 / STEP 1 — CLARITY & SPEED",
-                    "title": "Match the platform to the business goal",
-                    "body": "Whether on Shopify, WordPress, or a custom web build, strip heavy unused scripts and lead with one specific buyer outcome.",
-                    "highlight": "Target < 1.0s mobile load",
+                    "tag": "03 / 3-STEP FIX",
+                    "title": "Three fixes that move conversions without a full rebuild",
+                    "steps": [
+                        {
+                            "num": "01",
+                            "head": "Cut mobile page weight first",
+                            "detail": "Compress oversized hero graphics and defer non-critical third-party scripts.",
+                        },
+                        {
+                            "num": "02",
+                            "head": "Make the first screen crystal clear",
+                            "detail": "State who you help, the problem you solve, and one clear action button.",
+                        },
+                        {
+                            "num": "03",
+                            "head": "Structure answers for Google & AI",
+                            "detail": "Add direct Q&A blocks, verified proof, and clean schema for search engines.",
+                        },
+                    ],
                 },
                 {
-                    "tag": "04 / STEP 2 — GOOGLE + AI SEARCH",
-                    "title": "Structure pages for SEO, AEO & GEO",
-                    "body": "Add direct Q&A sections, verified outcomes, comparison tables, and clean schema so search engines and AI answers recommend you.",
-                    "highlight": "Built for Google + AI Overviews",
+                    "tag": "04 / REAL IMPACT",
+                    "title": "Fix the page before spending more on ads",
+                    "before_metric": {"value": "4.2s", "label": "Bloated mobile load"},
+                    "after_metric": {"value": "0.9s", "label": "Clean speed upgrade"},
+                    "takeaways": [
+                        "More paid visitors actually read your offer instead of hitting Back",
+                        "Faster pages and clean answers earn better rankings on Google & AI search",
+                    ],
                 },
                 {
-                    "tag": "05 / SAVE & APPLY",
-                    "title": "Audit your own site against these 3 checks this week",
-                    "body": "Want us to review your current website speed, search visibility, and conversion gaps? Check the link in the comments.",
-                    "highlight": "Save this post for reference",
+                    "tag": "05 / QUICK SELF-CHECK",
+                    "title": "Run these 3 checks on your own site today",
+                    "checklist": [
+                        "Open your homepage on 4G mobile — does it load under 1.5s?",
+                        "Ask a customer what you sell after a 5-second glance",
+                        "Search your service in ChatGPT or Google to see if you appear",
+                    ],
+                    "cta_line": "Save this guide • Visit ostrune.netlify.app or DM me 'AUDIT' for a quick human look.",
                 },
             ],
         }
@@ -159,26 +236,26 @@ def _offline_fallback(topic_obj: dict[str, Any], fmt: str) -> dict[str, Any]:
         "id": topic_obj["id"],
         "format": "single",
         "pillar": pillar,
-        "target_audience": topic_obj["target_audience"],
+        "target_audience": audience,
         "post_caption": caption,
         "first_comment": first_comment,
         "single_card": {
-            "eyebrow": f"{pillar.upper()} • FIELD CHECKLIST",
+            "eyebrow": f"FOR {audience.upper()}",
             "headline": topic,
             "subhead": angle,
-            "bad_title": "What Holds Back Growth",
+            "bad_title": "What Leaks Leads Today",
             "bad_points": [
-                "Slow 4+ second mobile loading from bloated templates",
-                "Generic headlines that sound like every competitor",
-                "Missing structured answers for Google & AI search",
+                "4+ second mobile loading from heavy assets and script bloat",
+                "Generic headline that sounds identical to every competitor",
+                "Buried answers that Google and AI assistants skip past",
             ],
-            "good_title": "Ostrune Conversion Standard",
+            "good_title": "Clean Growth Standard",
             "good_points": [
-                "Sub-second speed on custom builds, Shopify, or WordPress",
-                "Clear offer clarity + guided lead intake above the fold",
-                "On-Page, Off-Page, AEO & GEO citation architecture",
+                "Under 1 second mobile load on Shopify, WordPress, or custom builds",
+                "Clear buyer outcome and guided intake right on screen one",
+                "On-Page, Off-Page, AEO & GEO signals built cleanly together",
             ],
-            "footer_cta": "Save this sheet • Full guide in first comment",
+            "footer_cta": "Save this sheet for your next review",
         },
     }
 
@@ -191,42 +268,83 @@ def _call_gemini(topic_obj: dict[str, Any], fmt: str) -> dict[str, Any] | None:
     schema_hint = (
         """
   "slides": [
-    {"tag": "01 / HOOK", "title": "...", "body": "...", "highlight": "..."},
-    {"tag": "02 / PROBLEM", "title": "...", "body": "...", "highlight": "..."},
-    {"tag": "03 / FIX PART 1", "title": "...", "body": "...", "highlight": "..."},
-    {"tag": "04 / FIX PART 2", "title": "...", "body": "...", "highlight": "..."},
-    {"tag": "05 / RECAP & CTA", "title": "...", "body": "...", "highlight": "..."}
+    {
+      "tag": "01 / FIELD NOTE",
+      "title": "Crisp 6-10 word hook headline",
+      "subtitle": "1 plain human sentence explaining the real cost (max 18 words)",
+      "visual_stat": {
+        "bad_label": "Short slow/bad label (e.g. '4.2s mobile load')",
+        "bad_note": "Short consequence (max 5 words)",
+        "good_label": "Short fixed label (e.g. '0.9s clean load')",
+        "good_note": "Short win (max 5 words)"
+      }
+    },
+    {
+      "tag": "02 / WHERE IT BREAKS",
+      "title": "Short heading (max 9 words)",
+      "bad_title": "What slows growth",
+      "bad_points": ["Concrete mistake 1 (max 11 words)", "Concrete mistake 2 (max 11 words)"],
+      "good_title": "What works better",
+      "good_points": ["Concrete fix 1 (max 11 words)", "Concrete fix 2 (max 11 words)"]
+    },
+    {
+      "tag": "03 / 3 PRACTICAL FIXES",
+      "title": "Short heading (max 9 words)",
+      "steps": [
+        {"num": "01", "head": "Short step title (max 6 words)", "detail": "Plain concrete action (max 15 words)"},
+        {"num": "02", "head": "Short step title (max 6 words)", "detail": "Plain concrete action (max 15 words)"},
+        {"num": "03", "head": "Short step title (max 6 words)", "detail": "Plain concrete action (max 15 words)"}
+      ]
+    },
+    {
+      "tag": "04 / BEFORE & AFTER",
+      "title": "Short heading (max 9 words)",
+      "before_metric": {"value": "Short stat like '4.2s' or 'Page 3'", "label": "3-4 word label"},
+      "after_metric": {"value": "Short target like '0.9s' or 'Cited #1'", "label": "3-4 word label"},
+      "takeaways": ["Concrete outcome 1 (max 13 words)", "Concrete outcome 2 (max 13 words)"]
+    },
+    {
+      "tag": "05 / QUICK SELF-CHECK",
+      "title": "Short closing takeaway (max 9 words)",
+      "checklist": [
+        "Yes/no self-check question 1 (max 11 words)",
+        "Yes/no self-check question 2 (max 11 words)",
+        "Yes/no self-check question 3 (max 11 words)"
+      ],
+      "cta_line": "Save this guide • Visit ostrune.netlify.app or DM me 'AUDIT' for a quick review."
+    }
   ]"""
         if fmt == "deck"
         else """
   "single_card": {
-    "eyebrow": "SHORT CATEGORY TAG",
-    "headline": "Bold 7-11 word headline",
-    "subhead": "1 concise explanatory sentence",
+    "eyebrow": "FOR <TARGET AUDIENCE IN CAPS>",
+    "headline": "Bold 7-10 word plain-English headline",
+    "subhead": "1 short concrete sentence (max 18 words)",
     "bad_title": "Common Mistake",
-    "bad_points": ["point 1", "point 2", "point 3"],
-    "good_title": "Better Approach",
-    "good_points": ["point 1", "point 2", "point 3"],
-    "footer_cta": "Save this sheet • Link in first comment"
+    "bad_points": ["Concrete mistake 1 (max 11 words)", "Concrete mistake 2 (max 11 words)", "Concrete mistake 3 (max 11 words)"],
+    "good_title": "Better Standard",
+    "good_points": ["Concrete fix 1 (max 11 words)", "Concrete fix 2 (max 11 words)", "Concrete fix 3 (max 11 words)"],
+    "footer_cta": "Save this sheet for your next review"
   }"""
     )
 
-    prompt = f"""You are the founder of Ostrune Digital writing a high-reach LinkedIn post for business owners, startups, and small creators.
+    prompt = f"""You are a real hands-on web builder and SEO strategist (founder of Ostrune Digital) sharing simple, practical field notes on LinkedIn.
 
 TOPIC ID: {topic_obj['id']}
 PILLAR: {topic_obj['pillar']}
-TARGET AUDIENCE: {topic_obj['target_audience']}
+TARGET AUDIENCE (write specifically for them): {topic_obj['target_audience']}
 TOPIC: {topic_obj['topic']}
 CORE ANGLE: {topic_obj['core_angle']}
 RESOURCE URL (PUT ONLY IN first_comment, NEVER IN post_caption): {topic_obj['link_path']}
 
-STRICT RULES (DEC 2026 LINKEDIN ALGORITHM + BRAND POSITIONING):
-1. post_caption MUST be plain text (NO markdown **bold** or __underline__), 350 to 1,100 characters, crisp short paragraphs optimized for dwell time & bookmarks, ending with a genuine question + 3 to 4 clean hashtags.
-2. NEVER put any http/https URL inside post_caption. Put {topic_obj['link_path']} inside first_comment only.
-3. NEVER mention specific developer frameworks (Next.js, React, Supabase, Tailwind, TypeScript). Keep focus strictly on business outcomes (speed, conversions, Shopify/WordPress/custom websites, mobile apps, On-Page/Off-Page/Technical SEO, AEO, GEO).
-4. NEVER use AI clichés: elevate, seamless, unleash, next-gen, game-changer, revolutionary, delve, tapestry.
-5. No engagement bait like "Comment PDF" or "Drop YES". Invite real insights and saves.
-6. Keep slide text crisp and mobile-readable: slide title <= 11 words, slide body <= 28 words.
+STRICT HUMANIZATION & QUALITY RULES:
+1. Write like a real person talking to a business owner over coffee — simple 8th-grade English, short 1-2 line paragraphs, concrete specifics (load seconds, file MBs, 4G mobile tests, search answers, booked calls).
+2. Open post_caption with a grounded real-world observation (e.g., testing sites on 4G, reviewing a store, checking Search Console) — NOT a cliché marketing hook.
+3. NEVER include a promotional bio paragraph like "At Ostrune Digital, we help...". Let useful teaching build trust.
+4. End post_caption with an easy, natural 6-12 word question + 3 to 4 clean hashtags. Length: 350 to 950 characters total. Plain text only (NO **bold**, NO __underline__, NO http/https URLs in post_caption).
+5. BANNED WORDS/PHRASES (strictly reject if any appear): elevate, seamless, unleash, next-gen, game-changer, revolutionary, delve, tapestry, unlock, supercharge, streamline, cutting-edge, harness, digital infrastructure, silently killing, every click counts, walking out the door.
+6. NEVER mention developer stack names (Next.js, React, Supabase, Tailwind, TypeScript). Use buyer language: speed, conversions, Shopify, WordPress, custom websites, mobile apps, On-Page/Off-Page/Technical SEO, AEO, GEO.
+7. Never repeat phrases verbatim across slides. Every bullet and step must add a concrete new detail. Slide 5 cta_line must NEVER say "check the comments".
 
 Return ONLY valid JSON:
 {{
@@ -234,14 +352,15 @@ Return ONLY valid JSON:
   "format": "{fmt}",
   "pillar": "{topic_obj['pillar']}",
   "target_audience": "{topic_obj['target_audience']}",
+  "doc_title": "{topic_obj.get('doc_title', topic_obj['topic'][:60])}",
   "post_caption": "...",
-  "first_comment": "Full guide & examples here: {topic_obj['link_path']}",{schema_hint}
+  "first_comment": "Full guide & examples: {topic_obj['link_path']}",{schema_hint}
 }}"""
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.65, "responseMimeType": "application/json"},
     }
     try:
         resp = requests.post(url, json=payload, timeout=30)

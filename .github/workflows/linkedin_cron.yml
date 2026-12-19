@@ -54,6 +54,9 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           AUTO_PUBLISH: ${{ secrets.AUTO_PUBLISH }}
+          LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
+          PUBLISH_TARGET: ${{ vars.PUBLISH_TARGET || 'personal' }}
+          ENABLE_FIRST_COMMENT: ${{ vars.ENABLE_FIRST_COMMENT || 'false' }}
         run: |
           DRY_FLAG=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" = "true" ]; then

@@ -1,6 +1,6 @@
 """
 Ostrune Digital LinkedIn Automation Pipeline.
-Generates 4:5 Sketch Livre multi-image swipe decks or comparison infographics
+Generates 4:5 Sketch Livre multi-layout PDF carousels or comparison cheat sheets
 and publishes safely via the official LinkedIn REST API.
 """
 
@@ -54,7 +54,7 @@ def main() -> None:
     used_ids = {row.get("id", "") for row in history if row.get("status") == "published"}
 
     if args.format == "auto":
-        # Alternate cleanly: 2 decks -> 1 single infographic
+        # Alternate cleanly: 2 PDF carousels -> 1 single infographic
         fmt = "single" if (len(history) % 3 == 2) else "deck"
     else:
         fmt = args.format
@@ -67,8 +67,8 @@ def main() -> None:
 
     slug = f"{ist_now.date()}_{topic_obj['id']}_{fmt}"
     render_dir = os.path.join(OUTPUT_DIR, slug)
-    image_paths = render_linkedin_images(packet, render_dir)
-    print(f"[RENDERED] {len(image_paths)} image(s) in {render_dir}")
+    image_paths, pdf_path = render_linkedin_images(packet, render_dir)
+    print(f"[RENDERED] {len(image_paths)} PNG(s)" + (f" + PDF ({pdf_path})" if pdf_path else "") + f" in {render_dir}")
 
     caption_preview = packet["post_caption"].replace("\n", " ")[:110]
     print(f"[CAPTION PREVIEW] {caption_preview}...")
@@ -81,12 +81,15 @@ def main() -> None:
         image_paths=image_paths,
         caption=packet["post_caption"],
         first_comment=packet["first_comment"],
+        pdf_path=pdf_path,
+        doc_title=packet.get("doc_title") or topic_obj.get("doc_title") or topic_obj["topic"][:70],
     )
 
     history.append({
         "date": str(ist_now.date()),
         "id": topic_obj["id"],
         "format": fmt,
+        "media_mode": res.get("media_mode", ""),
         "status": "published",
         "post_urn": res.get("post_urn", ""),
         "comment_status": res.get("comment_status", ""),

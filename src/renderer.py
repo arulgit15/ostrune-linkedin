@@ -1,18 +1,25 @@
 """
 Playwright 4:5 (1080x1350) Sketch Livre Visual & Vector PDF Renderer for LinkedIn.
-Produces 5 distinct visual layouts per carousel deck (Hook Stat Bars, Red/Teal Split,
-3-Step Numbered Cards, Before->After Diagram, Self-Check Closer) plus crisp PDF export
-for native swipeable LinkedIn Document Carousels and high-density single cheat sheets.
+Embeds bundled Caveat & Patrick Hand handwritten fonts alongside clean Noto Sans,
+hand-drawn SVG elements (phone wireframes, AI citation bubbles, masking tape,
+pen ovals, curved arrows), 5 distinct deck layouts, and Dialogue / Future-Reality quote cards.
 """
 
+import base64
+from functools import lru_cache
 import html
 import os
 from typing import Any
 
 from playwright.sync_api import sync_playwright
 
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+FONTS_DIR = os.path.join(ROOT_DIR, "assets", "fonts")
+
 FONT_STACK = "'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 MONO_STACK = "'JetBrains Mono', 'Fira Code', 'Liberation Mono', monospace"
+HAND_DISPLAY = "'Caveat', 'Patrick Hand', cursive"
+HAND_NOTE = "'Patrick Hand', 'Caveat', cursive"
 
 SLIDE_ACCENTS = [
     "#9B59B6",  # Purple (Hook)
@@ -21,6 +28,37 @@ SLIDE_ACCENTS = [
     "#1ABC9C",  # Teal (Before -> After)
     "#F39C12",  # Amber (Quick Self-Check)
 ]
+
+
+@lru_cache(maxsize=1)
+def _embedded_font_css() -> str:
+    rules: list[str] = []
+    caveat_path = os.path.join(FONTS_DIR, "Caveat-Variable.ttf")
+    patrick_path = os.path.join(FONTS_DIR, "PatrickHand-Regular.ttf")
+
+    if os.path.exists(caveat_path):
+        b64 = base64.b64encode(open(caveat_path, "rb").read()).decode("ascii")
+        rules.append(
+            f"""
+  @font-face {{
+    font-family: 'Caveat';
+    src: url(data:font/ttf;base64,{b64}) format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+  }}"""
+        )
+    if os.path.exists(patrick_path):
+        b64 = base64.b64encode(open(patrick_path, "rb").read()).decode("ascii")
+        rules.append(
+            f"""
+  @font-face {{
+    font-family: 'Patrick Hand';
+    src: url(data:font/ttf;base64,{b64}) format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }}"""
+        )
+    return "\n".join(rules)
 
 
 def _clamp_size(text: str, large: int, medium: int, compact: int) -> int:
@@ -34,6 +72,7 @@ def _clamp_size(text: str, large: int, medium: int, compact: int) -> int:
 
 def _base_css() -> str:
     return f"""
+  {_embedded_font_css()}
   @page {{
     size: 1080px 1350px;
     margin: 0;
@@ -62,13 +101,13 @@ def _base_css() -> str:
     position: relative;
     width: 1080px;
     height: 1350px;
-    padding: 50px 54px;
+    padding: 48px 52px;
     display: flex;
     flex-direction: column;
     background:
       radial-gradient(ellipse 60% 45% at 10% 8%, rgba(155, 89, 182, 0.11) 0%, transparent 70%),
       radial-gradient(ellipse 55% 45% at 92% 88%, rgba(52, 152, 219, 0.11) 0%, transparent 70%),
-      radial-gradient(ellipse 45% 40% at 88% 12%, rgba(243, 156, 18, 0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 45% 40% at 88% 12%, rgba(243, 156, 18, 0.09) 0%, transparent 70%),
       #FAF8F4;
   }}
   .dots {{
@@ -77,7 +116,7 @@ def _base_css() -> str:
     background-image:
       linear-gradient(to right, rgba(155, 89, 182, 0.045) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(155, 89, 182, 0.045) 1px, transparent 1px),
-      radial-gradient(rgba(127, 140, 141, 0.24) 1.3px, transparent 1.3px);
+      radial-gradient(rgba(127, 140, 141, 0.25) 1.3px, transparent 1.3px);
     background-size: 120px 120px, 120px 120px, 24px 24px;
     pointer-events: none;
   }}
@@ -90,7 +129,7 @@ def _base_css() -> str:
     border: 2.5px solid #2A2A2A;
     border-radius: 16px;
     box-shadow: 10px 10px 0px #D6D2CA;
-    padding: 46px 50px;
+    padding: 44px 48px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -100,7 +139,7 @@ def _base_css() -> str:
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 20px;
+    padding-bottom: 18px;
     border-bottom: 2px dashed #D6D2CA;
     flex-shrink: 0;
   }}
@@ -149,8 +188,8 @@ def _base_css() -> str:
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
-    gap: 20px;
-    padding: 20px 0;
+    gap: 18px;
+    padding: 18px 0;
   }}
   .tag-row {{
     display: flex;
@@ -161,18 +200,18 @@ def _base_css() -> str:
   .tag-badge {{
     display: inline-block;
     font-family: {MONO_STACK};
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     letter-spacing: 0.7px;
     text-transform: uppercase;
-    padding: 9px 18px;
+    padding: 8px 16px;
     border-radius: 8px;
     border: 2px dashed #2A2A2A;
     background: #FAF8F4;
   }}
   .persona-pill {{
     font-family: {MONO_STACK};
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #4B5563;
     background: #F3F4F6;
@@ -191,19 +230,30 @@ def _base_css() -> str:
   .underline-svg {{
     width: 300px;
     height: 16px;
-    margin-top: -10px;
+    margin-top: -8px;
   }}
   .subhead {{
-    font-size: 27px;
+    font-size: 25px;
     font-weight: 500;
-    line-height: 1.44;
+    line-height: 1.42;
     color: #4B5563;
+  }}
+  .hand-scribble {{
+    font-family: {HAND_DISPLAY};
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #9B59B6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transform: rotate(-1.2deg);
   }}
   .footer {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 20px;
+    padding-top: 18px;
     border-top: 2px dashed #D6D2CA;
     font-family: {MONO_STACK};
     font-size: 16px;
@@ -212,20 +262,28 @@ def _base_css() -> str:
     flex-shrink: 0;
   }}
 
-  /* Slide 1: Visual Stat Bars */
+  /* Slide 1: Sketch Snapshot + Diagram */
   .stat-card {{
+    position: relative;
     border: 2.5px solid #2A2A2A;
     border-radius: 14px;
     background: #FAF8F4;
     box-shadow: 6px 6px 0px #E5E1D8;
-    padding: 30px 32px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }}
+  .stat-bars {{
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 18px;
   }}
   .stat-caption {{
     font-family: {MONO_STACK};
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     color: #6B7280;
     text-transform: uppercase;
@@ -234,19 +292,19 @@ def _base_css() -> str:
   .bar-row {{
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }}
   .bar-top {{
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
+    gap: 10px;
   }}
-  .bar-lbl {{ font-size: 22px; font-weight: 800; color: #2A2A2A; }}
-  .bar-note {{ font-family: {MONO_STACK}; font-size: 16px; font-weight: 700; }}
+  .bar-lbl {{ font-size: 20px; font-weight: 800; color: #2A2A2A; }}
+  .bar-note {{ font-family: {HAND_NOTE}; font-size: 23px; font-weight: 400; }}
   .bar-track {{
     width: 100%;
-    height: 30px;
+    height: 24px;
     border-radius: 8px;
     border: 2px solid #2A2A2A;
     background: #FFFFFF;
@@ -254,31 +312,39 @@ def _base_css() -> str:
     padding: 3px;
   }}
   .bar-fill-bad {{
-    width: 90%;
+    width: 88%;
     height: 100%;
     border-radius: 4px;
     background: repeating-linear-gradient(45deg, #E74C3C, #E74C3C 10px, #EC7063 10px, #EC7063 20px);
   }}
   .bar-fill-good {{
-    width: 28%;
+    width: 30%;
     height: 100%;
     border-radius: 4px;
     background: #1ABC9C;
+  }}
+  .doodle-aside {{
+    flex-shrink: 0;
+    width: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }}
 
   /* Slide 2 & Single: Split Boxes */
   .split-stack {{
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
   }}
   .split-box {{
-    padding: 26px 28px;
+    padding: 24px 26px;
     border-radius: 12px;
     border: 2.5px solid #2A2A2A;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 13px;
   }}
   .split-bad {{
     background: #FEF6F5;
@@ -290,7 +356,7 @@ def _base_css() -> str:
   }}
   .box-title {{
     font-family: {MONO_STACK};
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -299,21 +365,21 @@ def _base_css() -> str:
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 600;
-    line-height: 1.36;
+    line-height: 1.35;
     color: #2A2A2A;
   }}
   .mark-badge {{
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 8px;
     border: 2px solid #2A2A2A;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 17px;
+    font-size: 16px;
     flex-shrink: 0;
     margin-top: 2px;
     background: #FFFFFF;
@@ -323,45 +389,45 @@ def _base_css() -> str:
   .step-list {{
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }}
   .step-card {{
     display: flex;
     align-items: flex-start;
-    gap: 20px;
-    padding: 22px 24px;
+    gap: 18px;
+    padding: 20px 24px;
     border-radius: 12px;
     border: 2.5px solid #2A2A2A;
     background: #FAF8F4;
     box-shadow: 5px 5px 0px #E5E1D8;
   }}
   .step-num {{
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
     border-radius: 10px;
     border: 2.5px solid #2A2A2A;
     background: #3498DB;
     color: #FFFFFF;
-    font-family: {MONO_STACK};
-    font-size: 22px;
-    font-weight: 800;
+    font-family: {HAND_DISPLAY};
+    font-size: 32px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }}
   .step-head {{
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 800;
     color: #2A2A2A;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     line-height: 1.24;
   }}
   .step-detail {{
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 500;
     color: #4B5563;
-    line-height: 1.38;
+    line-height: 1.36;
   }}
 
   /* Slide 4: Before -> After Metric Diagram */
@@ -369,17 +435,18 @@ def _base_css() -> str:
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    gap: 16px;
   }}
   .metric-card {{
+    position: relative;
     flex: 1;
-    padding: 28px 24px;
+    padding: 26px 22px;
     border-radius: 14px;
     border: 2.5px solid #2A2A2A;
     text-align: center;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }}
   .metric-bad {{
     background: #FEF6F5;
@@ -396,16 +463,18 @@ def _base_css() -> str:
     text-transform: uppercase;
   }}
   .metric-val {{
-    font-size: 56px;
+    position: relative;
+    z-index: 2;
+    font-size: 54px;
     font-weight: 800;
     letter-spacing: -1.5px;
     line-height: 1.05;
     color: #2A2A2A;
   }}
   .metric-lbl {{
-    font-size: 19px;
-    font-weight: 600;
-    color: #4B5563;
+    font-family: {HAND_NOTE};
+    font-size: 26px;
+    color: #374151;
   }}
   .takeaway-list {{
     display: flex;
@@ -413,12 +482,12 @@ def _base_css() -> str:
     gap: 14px;
   }}
   .takeaway-item {{
-    padding: 20px 24px;
+    padding: 18px 22px;
     border-radius: 12px;
     border: 2px solid #2A2A2A;
     border-left: 8px solid #1ABC9C;
     background: #FAF8F4;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 600;
     line-height: 1.38;
     color: #2A2A2A;
@@ -428,24 +497,24 @@ def _base_css() -> str:
   .check-list {{
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 15px;
   }}
   .check-item {{
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 20px 24px;
+    padding: 19px 22px;
     border-radius: 12px;
     border: 2px solid #2A2A2A;
     background: #FFFFFF;
     box-shadow: 4px 4px 0px #E5E1D8;
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 600;
     line-height: 1.34;
     color: #2A2A2A;
   }}
   .cta-banner {{
-    padding: 24px 28px;
+    padding: 22px 26px;
     border-radius: 12px;
     border: 2.5px solid #2A2A2A;
     background: #FEF9E7;
@@ -453,6 +522,70 @@ def _base_css() -> str:
     font-size: 21px;
     font-weight: 700;
     line-height: 1.4;
+    color: #2A2A2A;
+  }}
+
+  /* Quote Card & Dialogue Layouts */
+  .sticky-stage {{
+    position: relative;
+    padding: 46px 40px 38px;
+    border-radius: 14px;
+    border: 2.5px solid #2A2A2A;
+    background: #FEF9E7;
+    box-shadow: 8px 8px 0px #F39C12;
+    transform: rotate(-0.8deg);
+  }}
+  .tape-strip {{
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%) rotate(1.5deg);
+    width: 170px;
+    height: 32px;
+    background: rgba(243, 156, 18, 0.35);
+    border: 1.5px dashed rgba(42, 42, 42, 0.45);
+    border-radius: 4px;
+  }}
+  .sticky-quote-text {{
+    font-family: {HAND_DISPLAY};
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #2A2A2A;
+  }}
+  .bubble-stack {{
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }}
+  .bubble {{
+    padding: 26px 30px;
+    border-radius: 16px;
+    border: 2.5px solid #2A2A2A;
+    position: relative;
+  }}
+  .bubble-a {{
+    background: #FAF8F4;
+    box-shadow: 6px 6px 0px #D6D2CA;
+    margin-right: 48px;
+  }}
+  .bubble-b {{
+    background: #F3EAF8;
+    box-shadow: 6px 6px 0px #9B59B6;
+    margin-left: 48px;
+  }}
+  .speaker-lbl {{
+    font-family: {MONO_STACK};
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 10px;
+  }}
+  .bubble-txt {{
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.32;
     color: #2A2A2A;
   }}
 """
@@ -464,6 +597,46 @@ def _logo_svg() -> str:
       <circle cx="12" cy="12" r="7.2" stroke="#2A2A2A" stroke-width="2.8" />
       <path d="M4.5 18.8 Q10.5 9.2 19.5 5.2" stroke="#F39C12" stroke-width="2.4" stroke-linecap="round" />
     </svg>"""
+
+
+def _topic_doodle_svg(diagram_type: str) -> str:
+    if diagram_type == "ai_search":
+        return """
+        <svg width="154" height="148" viewBox="0 0 154 148" fill="none">
+          <rect x="8" y="10" width="138" height="36" rx="10" fill="#FFFFFF" stroke="#2A2A2A" stroke-width="2.5"/>
+          <circle cx="28" cy="28" r="7" stroke="#9B59B6" stroke-width="2.5"/>
+          <path d="M33 33 L39 39" stroke="#9B59B6" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M48 28 H126" stroke="#D1D5DB" stroke-width="4" stroke-linecap="round"/>
+          <rect x="8" y="58" width="138" height="80" rx="12" fill="#F1FBF8" stroke="#2A2A2A" stroke-width="2.5"/>
+          <path d="M24 78 H118" stroke="#1ABC9C" stroke-width="5" stroke-linecap="round"/>
+          <path d="M24 96 H98" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round"/>
+          <rect x="22" y="108" width="90" height="18" rx="6" fill="#FFFFFF" stroke="#1ABC9C" stroke-width="2"/>
+          <path d="M120 116 L126 122 L138 109" stroke="#1ABC9C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>"""
+    return """
+    <svg width="138" height="154" viewBox="0 0 138 154" fill="none">
+      <rect x="18" y="6" width="102" height="142" rx="18" fill="#FFFFFF" stroke="#2A2A2A" stroke-width="2.8"/>
+      <path d="M54 18 H84" stroke="#2A2A2A" stroke-width="3" stroke-linecap="round"/>
+      <rect x="30" y="30" width="78" height="44" rx="8" fill="#F1FBF8" stroke="#1ABC9C" stroke-width="2"/>
+      <path d="M40 46 H92" stroke="#2A2A2A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 58 H76" stroke="#9CA3AF" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="30" y="84" width="78" height="24" rx="7" fill="#FEF9E7" stroke="#F39C12" stroke-width="2"/>
+      <path d="M48 96 H90" stroke="#2A2A2A" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="69" cy="128" r="7" stroke="#2A2A2A" stroke-width="2"/>
+    </svg>"""
+
+
+def _hand_callout(text: str, color: str = "#9B59B6") -> str:
+    if not text:
+        return ""
+    return f"""
+    <div class="hand-scribble" style="color:{color};">
+      <svg width="34" height="24" viewBox="0 0 34 24" fill="none">
+        <path d="M4 18 Q15 4 29 10" stroke="{color}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M23 5 L30 10 L23 15" stroke="{color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>{html.escape(text)}</span>
+    </div>"""
 
 
 def _slide_shell(
@@ -512,13 +685,14 @@ def _build_deck_slide_inner(packet: dict[str, Any], slide_idx: int) -> str:
     slide = packet["slides"][slide_idx]
     accent = SLIDE_ACCENTS[slide_idx % len(SLIDE_ACCENTS)]
     audience = html.escape(str(packet.get("target_audience", "Founders")))
+    diagram_type = str(packet.get("diagram_type", "phone_wireframe"))
     tag = html.escape(str(slide.get("tag", f"0{slide_idx + 1}")))
     title = html.escape(str(slide.get("title", "")))
-    title_fs = _clamp_size(slide.get("title", ""), 52, 44, 38)
+    title_fs = _clamp_size(slide.get("title", ""), 50, 42, 37)
 
     header_block = f"""
     <div>
-      <div class="tag-row" style="margin-bottom:22px;">
+      <div class="tag-row" style="margin-bottom:18px;">
         <span class="tag-badge" style="border-color:{accent};color:{accent};">{tag}</span>
         <span class="persona-pill">For {audience}</span>
       </div>
@@ -535,24 +709,31 @@ def _build_deck_slide_inner(packet: dict[str, Any], slide_idx: int) -> str:
         bad_note = html.escape(str(vs.get("bad_note", "Visitors drop off")))
         good_lbl = html.escape(str(vs.get("good_label", "Clean fast experience")))
         good_note = html.escape(str(vs.get("good_note", "Clear offer converts")))
+        hand_note = str(slide.get("hand_note", ""))
         return f"""
         {header_block}
         <div class="subhead">{subtitle}</div>
+        {_hand_callout(hand_note, accent)}
         <div class="stat-card">
-          <div class="stat-caption">{html.escape(str(vs.get("caption", "Quick Field Snapshot")))}</div>
-          <div class="bar-row">
-            <div class="bar-top">
-              <span class="bar-lbl">{bad_lbl}</span>
-              <span class="bar-note" style="color:#E74C3C;">{bad_note}</span>
+          <div class="stat-bars">
+            <div class="stat-caption">{html.escape(str(vs.get("caption", "Quick Field Snapshot")))}</div>
+            <div class="bar-row">
+              <div class="bar-top">
+                <span class="bar-lbl">{bad_lbl}</span>
+                <span class="bar-note" style="color:#E74C3C;">{bad_note}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-bad"></div></div>
             </div>
-            <div class="bar-track"><div class="bar-fill-bad"></div></div>
+            <div class="bar-row">
+              <div class="bar-top">
+                <span class="bar-lbl">{good_lbl}</span>
+                <span class="bar-note" style="color:#1ABC9C;">{good_note}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-good"></div></div>
+            </div>
           </div>
-          <div class="bar-row">
-            <div class="bar-top">
-              <span class="bar-lbl">{good_lbl}</span>
-              <span class="bar-note" style="color:#1ABC9C;">{good_note}</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill-good"></div></div>
+          <div class="doodle-aside">
+            {_topic_doodle_svg(diagram_type)}
           </div>
         </div>"""
 
@@ -578,7 +759,8 @@ def _build_deck_slide_inner(packet: dict[str, Any], slide_idx: int) -> str:
             <div class="box-title" style="color:#1ABC9C;">{good_t}</div>
             {good_pts}
           </div>
-        </div>"""
+        </div>
+        {_hand_callout(str(slide.get("hand_note", "")), accent)}"""
 
     if slide_idx == 2:
         steps_html = "".join(
@@ -621,9 +803,9 @@ def _build_deck_slide_inner(packet: dict[str, Any], slide_idx: int) -> str:
             <div class="metric-lbl">{html.escape(str(am.get("label", "Clean outcome")))}</div>
           </div>
         </div>
+        {_hand_callout(str(slide.get("hand_note", "")), "#1ABC9C")}
         <div class="takeaway-list">{takeaways}</div>"""
 
-    # Slide 5: Self-Check & Clean CTA
     checks = "".join(
         f"""
         <div class="check-item">
@@ -655,41 +837,122 @@ def _wrap_document(body_html: str) -> str:
 </html>"""
 
 
+def _build_quote_card_html(packet: dict[str, Any]) -> str:
+    qc = packet["quote_card"]
+    variant = qc.get("variant", "sticky_quote")
+    eyebrow = html.escape(str(qc.get("eyebrow", "FOUNDER NOTE")))
+    audience = html.escape(str(packet.get("target_audience", "Founders")))
+    pillar = html.escape(str(packet.get("pillar", "Founder Reality")))
+    hand_note = str(qc.get("hand_note", ""))
+
+    if variant == "dialogue":
+        sa = html.escape(str(qc.get("speaker_a", "Client")))
+        la = html.escape(str(qc.get("line_a", "")))
+        sb = html.escape(str(qc.get("speaker_b", "Reality")))
+        lb = html.escape(str(qc.get("line_b", "")))
+        punch = html.escape(str(qc.get("punch_note", "")))
+
+        body = f"""
+        <div class="tag-row">
+          <span class="tag-badge" style="border-color:#E74C3C;color:#E74C3C;">{eyebrow}</span>
+          <span class="persona-pill">For {audience}</span>
+        </div>
+        <div class="bubble-stack">
+          <div class="bubble bubble-a">
+            <div class="speaker-lbl" style="color:#6B7280;">{sa}</div>
+            <div class="bubble-txt">“{la}”</div>
+          </div>
+          <div class="bubble bubble-b">
+            <div class="speaker-lbl" style="color:#9B59B6;">{sb}</div>
+            <div class="bubble-txt">“{lb}”</div>
+          </div>
+        </div>
+        {_hand_callout(hand_note, "#E74C3C")}
+        <div class="cta-banner" style="font-size:23px;">{punch}</div>"""
+    else:
+        pq = html.escape(str(qc.get("punch_quote", "")))
+        takeaway = html.escape(str(qc.get("takeaway", "")))
+        q_fs = 54 if len(pq) <= 125 else 46
+
+        body = f"""
+        <div class="tag-row">
+          <span class="tag-badge" style="border-color:#9B59B6;color:#9B59B6;">{eyebrow}</span>
+          <span class="persona-pill">For {audience}</span>
+        </div>
+        <div class="sticky-stage">
+          <div class="tape-strip"></div>
+          <div class="sticky-quote-text" style="font-size:{q_fs}px;">“{pq}”</div>
+        </div>
+        {_hand_callout(hand_note, "#9B59B6")}
+        <div class="takeaway-item" style="border-left-color:#F39C12;font-size:23px;">{takeaway}</div>"""
+
+    card_page = f"""
+<div class="slide-page">
+  <div class="canvas">
+    <div class="dots"></div>
+    <div class="frame">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo-box">{_logo_svg()}</div>
+          <div>
+            <div class="brand-name">Ostrune Digital</div>
+            <div class="brand-sub">{pillar}</div>
+          </div>
+        </div>
+        <div class="pill">FIELD NOTE</div>
+      </div>
+
+      <div class="content" style="gap:20px;padding:16px 0;">
+        {body}
+      </div>
+
+      <div class="footer">
+        <span>Save or share if this feels familiar</span>
+        <span>ostrune.netlify.app</span>
+      </div>
+    </div>
+  </div>
+</div>"""
+    return _wrap_document(card_page)
+
+
 def _build_single_card_html(packet: dict[str, Any]) -> str:
     card = packet["single_card"]
     eyebrow = html.escape(str(card.get("eyebrow", "FIELD CHECKLIST")))
     headline = html.escape(str(card.get("headline", "")))
     subhead = html.escape(str(card.get("subhead", "")))
+    hand_note = str(card.get("hand_note", ""))
     bad_title = html.escape(str(card.get("bad_title", "Common Mistake")))
     good_title = html.escape(str(card.get("good_title", "Better Standard")))
-    footer_cta = html.escape(str(card.get("footer_cta", "Save for later • ostrune.netlify.app")))
+    footer_cta = html.escape(str(card.get("footer_cta", "Save this sheet for your next review")))
 
     bad_items = "".join(
-        f'<div class="pt" style="font-size:21px;"><span class="mark-badge" style="color:#E74C3C;width:26px;height:26px;font-size:15px;">✕</span><span>{html.escape(str(p))}</span></div>'
+        f'<div class="pt" style="font-size:20.5px;"><span class="mark-badge" style="color:#E74C3C;width:26px;height:26px;font-size:15px;">✕</span><span>{html.escape(str(p))}</span></div>'
         for p in (card.get("bad_points") or [])[:3]
     )
     good_items = "".join(
-        f'<div class="pt" style="font-size:21px;"><span class="mark-badge" style="color:#1ABC9C;width:26px;height:26px;font-size:15px;">✓</span><span>{html.escape(str(p))}</span></div>'
+        f'<div class="pt" style="font-size:20.5px;"><span class="mark-badge" style="color:#1ABC9C;width:26px;height:26px;font-size:15px;">✓</span><span>{html.escape(str(p))}</span></div>'
         for p in (card.get("good_points") or [])[:3]
     )
-    h_fs = _clamp_size(card.get("headline", ""), 46, 40, 35)
+    h_fs = _clamp_size(card.get("headline", ""), 44, 38, 34)
     pillar = html.escape(str(packet.get("pillar", "Field Cheat Sheet")))
 
     inner = f"""
     <div>
-      <div class="tag-row" style="margin-bottom:16px;">
+      <div class="tag-row" style="margin-bottom:14px;">
         <span class="tag-badge" style="border-color:#9B59B6;color:#9B59B6;background:#F3EAF8;">{eyebrow}</span>
         <span class="persona-pill">{pillar}</span>
       </div>
-      <div class="title" style="font-size:{h_fs}px;margin-bottom:14px;">{headline}</div>
-      <div class="subhead" style="font-size:23px;">{subhead}</div>
+      <div class="title" style="font-size:{h_fs}px;margin-bottom:12px;">{headline}</div>
+      <div class="subhead" style="font-size:22px;">{subhead}</div>
     </div>
-    <div class="split-stack" style="gap:16px;">
-      <div class="split-box split-bad" style="padding:20px 24px;gap:11px;">
+    {_hand_callout(hand_note, "#9B59B6")}
+    <div class="split-stack" style="gap:14px;">
+      <div class="split-box split-bad" style="padding:18px 22px;gap:10px;">
         <div class="box-title" style="color:#E74C3C;">{bad_title}</div>
         {bad_items}
       </div>
-      <div class="split-box split-good" style="padding:20px 24px;gap:11px;">
+      <div class="split-box split-good" style="padding:18px 22px;gap:10px;">
         <div class="box-title" style="color:#1ABC9C;">{good_title}</div>
         {good_items}
       </div>
@@ -711,7 +974,7 @@ def _build_single_card_html(packet: dict[str, Any]) -> str:
         <div class="pill">CHECKLIST</div>
       </div>
 
-      <div class="content" style="gap:16px;padding:12px 0;">
+      <div class="content" style="gap:14px;padding:12px 0;">
         {inner}
       </div>
 
@@ -727,9 +990,8 @@ def _build_single_card_html(packet: dict[str, Any]) -> str:
 
 def render_linkedin_images(packet: dict[str, Any], out_dir: str) -> tuple[list[str], str | None]:
     """
-    Renders PNG slides (for preview + fallback) and, for 'deck', a crisp multi-page
-    vector PDF ('carousel.pdf') for native LinkedIn swipeable Document posts.
-    Returns (image_paths, pdf_path).
+    Renders PNG slides/cards and, for 'deck', exports a multi-page vector PDF ('carousel.pdf')
+    for native swipeable LinkedIn Document posts.
     """
     os.makedirs(out_dir, exist_ok=True)
     fmt = packet.get("format", "deck")
@@ -745,7 +1007,7 @@ def render_linkedin_images(packet: dict[str, Any], out_dir: str) -> tuple[list[s
             all_pages_html: list[str] = []
             for idx in range(len(slides)):
                 accent = SLIDE_ACCENTS[idx % len(SLIDE_ACCENTS)]
-                right_footer = "Swipe →  |  ostrune.netlify.app" if idx == 0 else "ostrune.netlify.app"
+                right_footer = "Swipe ->  |  ostrune.netlify.app" if idx == 0 else "ostrune.netlify.app"
                 inner = _build_deck_slide_inner(packet, idx)
                 slide_block = _slide_shell(
                     packet, idx, len(slides), accent, inner, right_footer=right_footer
@@ -766,6 +1028,12 @@ def render_linkedin_images(packet: dict[str, Any], out_dir: str) -> tuple[list[s
                 print_background=True,
                 margin={"top": "0px", "right": "0px", "bottom": "0px", "left": "0px"},
             )
+        elif fmt == "quote_card":
+            html_str = _build_quote_card_html(packet)
+            page.set_content(html_str, wait_until="load")
+            img_path = os.path.join(out_dir, "quote_card.png")
+            page.screenshot(path=img_path)
+            image_paths.append(img_path)
         else:
             html_str = _build_single_card_html(packet)
             page.set_content(html_str, wait_until="load")

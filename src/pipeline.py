@@ -1,7 +1,7 @@
 """
 Ostrune Digital LinkedIn Automation Pipeline.
-Generates 4:5 Sketch Livre multi-layout PDF carousels or comparison cheat sheets
-and publishes safely via the official LinkedIn REST API.
+Generates 4:5 Sketch Livre PDF carousels, handwritten Dialogue/Quote cards,
+or comparison cheat sheets and publishes via the official LinkedIn REST API.
 """
 
 import argparse
@@ -41,7 +41,11 @@ def save_history(history: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ostrune Official LinkedIn Publisher")
-    parser.add_argument("--format", choices=["auto", "deck", "single"], default="auto")
+    parser.add_argument(
+        "--format",
+        choices=["auto", "deck", "quote_card", "single"],
+        default="auto",
+    )
     parser.add_argument("--topic-id", default=None, help="Optional explicit topic ID")
     parser.add_argument("--dry-run", action="store_true", help="Render locally without posting to LinkedIn")
     args = parser.parse_args()
@@ -54,13 +58,19 @@ def main() -> None:
     used_ids = {row.get("id", "") for row in history if row.get("status") == "published"}
 
     if args.format == "auto":
-        # Alternate cleanly: 2 PDF carousels -> 1 single infographic
-        fmt = "single" if (len(history) % 3 == 2) else "deck"
+        # 4x weekly cadence: deck -> quote_card -> deck -> single
+        cycle = ["deck", "quote_card", "deck", "single"]
+        fmt = cycle[len(history) % 4]
     else:
         fmt = args.format
 
     topics = load_topics()
-    topic_obj = pick_topic(topics, used_ids, topic_id=args.topic_id)
+    topic_obj = pick_topic(
+        topics,
+        used_ids,
+        topic_id=args.topic_id,
+        prefer_quote=(fmt == "quote_card"),
+    )
     print(f"=== OSTRUNE LINKEDIN PIPELINE | Topic={topic_obj['id']} | Format={fmt} | DryRun={is_dry} ===")
 
     packet = generate_linkedin_packet(topic_obj, fmt)

@@ -42,5 +42,14 @@
     "status": "published",
     "post_urn": "urn:li:ugcPost:7541460853062189056",
     "comment_status": "disabled"
+  },
+  {
+    "date": "2026-12-25",
+    "id": "LI-QUOTE-001",
+    "format": "quote_card",
+    "media_mode": "single_image",
+    "status": "published",
+    "post_urn": "urn:li:share:7542187968032178176",
+    "comment_status": "disabled"
   }
 ]

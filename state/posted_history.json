@@ -60,5 +60,14 @@
     "status": "published",
     "post_urn": "urn:li:ugcPost:7542906871184179200",
     "comment_status": "disabled"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "LI-BUILD-002",
+    "format": "single",
+    "media_mode": "single_image",
+    "status": "published",
+    "post_urn": "urn:li:share:7543297321908842497",
+    "comment_status": "disabled"
   }
 ]

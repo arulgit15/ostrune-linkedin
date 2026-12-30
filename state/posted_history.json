@@ -69,5 +69,14 @@
     "status": "published",
     "post_urn": "urn:li:share:7543297321908842497",
     "comment_status": "disabled"
+  },
+  {
+    "date": "2026-12-30",
+    "id": "LI-SEO-003",
+    "format": "deck",
+    "media_mode": "document_pdf",
+    "status": "published",
+    "post_urn": "urn:li:ugcPost:7544003485936283648",
+    "comment_status": "disabled"
   }
 ]

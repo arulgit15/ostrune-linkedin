@@ -78,5 +78,14 @@
     "status": "published",
     "post_urn": "urn:li:ugcPost:7544003485936283648",
     "comment_status": "disabled"
+  },
+  {
+    "date": "2027-01-01",
+    "id": "LI-FUTURE-001",
+    "format": "quote_card",
+    "media_mode": "single_image",
+    "status": "published",
+    "post_urn": "urn:li:share:7544737699392548865",
+    "comment_status": "disabled"
   }
 ]
